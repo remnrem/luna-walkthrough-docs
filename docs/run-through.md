@@ -64,8 +64,12 @@ luna --validate -o out.db --options slist=s1.lst
 
 This should complain about some remaining files:
 ```
+  *** warning: dropped 534 annotation(s) from work/data/annots/F01.annot outside the recording bounds (534 past end, 0 before start)
+  *** warning: dropped 22 annotation(s) from work/data/annots/F02.annot outside the recording bounds (22 past end, 0 before start)
+  *** warning: dropped 2 annotation(s) from work/data/annots/F03.annot outside the recording bounds (2 past end, 0 before start)
 problem : [F06] corrupt EDF: expecting 370214400 but observed 370210000 bytes: work/data/edfs/F06.edf
 problem : [F08] corrupt EDF, file < header size (256 bytes): work/data/edfs/F08.edf
+  *** warning: dropped 11 annotation(s) from work/data/annots/F10.annot outside the recording bounds (11 past end, 0 before start)
 problem : [M01] did not recognize annotation file extension: work/data/annots/M01.csv
 problem : [M02] did not recognize annotation file extension: work/data/annots/M02.csv
 problem : [M03] bad format for class-inst pairing: 22:00:00

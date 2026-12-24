@@ -22,73 +22,138 @@ shell from interpreting `&` as a flag to run a job in the background):
 luna harm1.lst -o out.db -s ' HEADERS & ANNOTS '
 ```
 
-To view the output from `destrat`, we'll combine `awk` (to skip the
-first row, and print only the second column) with the usual `sort |
-uniq -c` step to count the combinations of channels, units and sample
-rates:
+To view the output from `destrat`, we'll use the `--tabulate` option to
+count the combinations of channels, units and sample rates.  As there are
+more than 100 combinations here (57 channels, each with a `PDIM` and an
+`SR` value), `destrat` first asks us to confirm with `--tabulate-all`:
 
 ```{ .sh .codeL }
-destrat out.db +HEADERS -r CH -v SR PDIM | awk ' NR != 1 { print $2 } ' | sort | uniq -c
+destrat out.db +HEADERS -r CH -v SR PDIM --tabulate
+```
+```
+destrat: tabulation would produce 114 groups; this may be a continuous value; re-run with --tabulate-all to confirm
+```
+
+```{ .sh .codeL }
+destrat out.db +HEADERS -r CH -v SR PDIM --tabulate --tabulate-all
 ```
 
 ```
-  20 AF3    uV    128
-  20 AF4    uV    128
-  20 AFZ    uV    128
-  20 C1     uV    128
-  20 C2     uV    128
-  20 C3     uV    128
-  20 C4     uV    128
-  20 C5     uV    128
-  20 C6     uV    128
-  20 CP1    uV    128
-  20 CP2    uV    128
-  20 CP3    uV    128
-  20 CP4    uV    128
-  20 CP5    uV    128
-  20 CP6    uV    128
-  20 CPZ    uV    128
-  19 CZ     uV    128
-  20 F1     uV    128
-  20 F2     uV    128
-  20 F3     uV    128
-  20 F4     uV    128
-  20 F5     uV    128
-  20 F6     uV    128
-  20 F7     uV    128
-  20 F8     uV    128
-  20 FC1    uV    128
-  20 FC2    uV    128
-  20 FC3    uV    128
-  20 FC4    uV    128
-  20 FC5    uV    128
-  20 FC6    uV    128
-  20 FCZ    uV    128
-  20 FPZ    uV    128
-  20 FT7    uV    128
-  20 FT8    uV    128
-  20 FZ     uV    128
-  20 Fp1    uV    128
-  20 Fp2    uV    128
-  20 O1     uV    128
-  20 O2     uV    128
-  20 OZ     uV    128
-  20 P1     uV    128
-  20 P2     uV    128
-  20 P3     uV    128
-  20 P4     uV    128
-  20 P5     uV    128
-  20 P6     uV    128
-  20 P7     uV    128
-  20 P8     uV    128
-  20 PO3    uV    128
-  20 PO4    uV    128
-  20 POz    uV    128
-  20 PZ     uV    128
-  20 T7     uV    128
-  20 T8     uV    128
-  20 TP7    uV    128
-  20 TP8    uV    128
+CH    _METRIC  _VALUE  _N
+Fp1   PDIM     uV      20
+Fp1   SR       128     20
+Fp2   PDIM     uV      20
+Fp2   SR       128     20
+AF3   PDIM     uV      20
+AF3   SR       128     20
+AF4   PDIM     uV      20
+AF4   SR       128     20
+F7    PDIM     uV      20
+F7    SR       128     20
+F5    PDIM     uV      20
+F5    SR       128     20
+F3    PDIM     uV      20
+F3    SR       128     20
+F1    PDIM     uV      20
+F1    SR       128     20
+F2    PDIM     uV      20
+F2    SR       128     20
+F4    PDIM     uV      20
+F4    SR       128     20
+F6    PDIM     uV      20
+F6    SR       128     20
+F8    PDIM     uV      20
+F8    SR       128     20
+FT7   PDIM     uV      20
+FT7   SR       128     20
+FC5   PDIM     uV      20
+FC5   SR       128     20
+FC3   PDIM     uV      20
+FC3   SR       128     20
+FC1   PDIM     uV      20
+FC1   SR       128     20
+FC2   PDIM     uV      20
+FC2   SR       128     20
+FC4   PDIM     uV      20
+FC4   SR       128     20
+FC6   PDIM     uV      20
+FC6   SR       128     20
+FT8   PDIM     uV      20
+FT8   SR       128     20
+T7    PDIM     uV      20
+T7    SR       128     20
+C5    PDIM     uV      20
+C5    SR       128     20
+C3    PDIM     uV      20
+C3    SR       128     20
+C1    PDIM     uV      20
+C1    SR       128     20
+C2    PDIM     uV      20
+C2    SR       128     20
+C4    PDIM     uV      20
+C4    SR       128     20
+C6    PDIM     uV      20
+C6    SR       128     20
+T8    PDIM     uV      20
+T8    SR       128     20
+TP7   PDIM     uV      20
+TP7   SR       128     20
+CP5   PDIM     uV      20
+CP5   SR       128     20
+CP3   PDIM     uV      20
+CP3   SR       128     20
+CP1   PDIM     uV      20
+CP1   SR       128     20
+CP2   PDIM     uV      20
+CP2   SR       128     20
+CP4   PDIM     uV      20
+CP4   SR       128     20
+CP6   PDIM     uV      20
+CP6   SR       128     20
+TP8   PDIM     uV      20
+TP8   SR       128     20
+P7    PDIM     uV      20
+P7    SR       128     20
+P5    PDIM     uV      20
+P5    SR       128     20
+P3    PDIM     uV      20
+P3    SR       128     20
+P1    PDIM     uV      20
+P1    SR       128     20
+P2    PDIM     uV      20
+P2    SR       128     20
+P4    PDIM     uV      20
+P4    SR       128     20
+P6    PDIM     uV      20
+P6    SR       128     20
+P8    PDIM     uV      20
+P8    SR       128     20
+PO3   PDIM     uV      20
+PO3   SR       128     20
+PO4   PDIM     uV      20
+PO4   SR       128     20
+O1    PDIM     uV      20
+O1    SR       128     20
+O2    PDIM     uV      20
+O2    SR       128     20
+AFZ   PDIM     uV      20
+AFZ   SR       128     20
+FZ    PDIM     uV      20
+FZ    SR       128     20
+FCZ   PDIM     uV      20
+FCZ   SR       128     20
+CZ    PDIM     uV      19
+CZ    SR       128     19
+CPZ   PDIM     uV      20
+CPZ   SR       128     20
+PZ    PDIM     uV      20
+PZ    SR       128     20
+POz   PDIM     uV      20
+POz   SR       128     20
+OZ    PDIM     uV      20
+OZ    SR       128     20
+FPZ   PDIM     uV      20
+FPZ   SR       128     20
 ```
 
 We see that with one exception (CZ), all channels are seen in all individuals, with the same set of labels applied;
@@ -99,16 +164,17 @@ CZ appears only in 19 of 20.
 For annotations, we can confirm that all labels have been mapped:
 
 ```{ .sh .codeL }
-destrat out.db +ANNOTS -r ANNOT | awk ' NR != 1 { print $2 } ' | sort | uniq -c
+destrat out.db +ANNOTS -r ANNOT --tabulate
 ```
 
 ```
-  10 Arousal
-  19 N1
-  20 N2
-  19 N3
-  19 R
-  19 W
+ANNOT    _N
+Arousal  10
+N2       20
+N1       19
+N3       19
+R        19
+W        19
 ```
 
 That is, we see six distinct annotation labels; only half the sample

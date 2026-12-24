@@ -37,36 +37,32 @@ F03       N2     40    6720
 ...
 ```
 
-The following extracts the class labels from all 20 individuals
-(column 2) and enumerates them: (output ordered by stage)
+The following counts the number of individuals with each class label,
+using the `--tabulate` option of `destrat` (the count is in the `_N` column):
 
 ```{ .sh .codeL }
-destrat out.db +ANNOTS -r ANNOT | cut -f2 | sort | uniq -c
+destrat out.db +ANNOTS -r ANNOT --tabulate
 ```
 ```
-  15 N1
-  16 N2
-  15 N3
-  13 R
-  13 W
-  
-   2 0
-   2 1
-   2 2
-   2 3
-   2 5
-
-   2 SR
-   2 SW
-
-   2 SlpStg1
-   2 SlpStg2
-   2 SlpStg3
-   2 SlpStgREM
-   2 SlpStgWake
-
-  10 Arousal
-
+ANNOT       _N
+Arousal     10
+N2          16
+N1          15
+N3          15
+R           13
+W           13
+SR          2
+SW          2
+0           2
+1           2
+2           2
+3           2
+5           2
+SlpStg1     2
+SlpStg2     2
+SlpStg3     2
+SlpStgREM   2
+SlpStgWake  2
 ```
 
 That is, we see the most common forms are `N1`, `N2`, `N3`, `R` and
@@ -138,46 +134,44 @@ studies.  Mappings are case-insensitive too, which is why `n1` is
 mapped to `N1` internally.
 
 You can turn off this behavior by setting the `annot-remap=F` special
-variable (again, the output below has been sorted to group things logically):
+variable:
 
 ```{ .sh .codeL }
 luna s1.lst -o out.db annot-remap=F -s ANNOTS
 ```
 ```{ .sh .codeL }
-destrat out.db +ANNOTS -r ANNOT | cut -f2 | sort | uniq -c
+destrat out.db +ANNOTS -r ANNOT --tabulate
 ```
 ```
-   8 N1   
-   6 S1
-   2 SlpStg1
-   2 1
-   1 n1
-   
-   9 N2   
-   6 S2   
-   2 SlpStg2
-   2 2
-   1 n2
-   
-   8 N3
-   6 S3
-   2 SlpStg3
-   2 3
-   1 n3
-   
-   8 R
-   4 REM
-   2 SR
-   2 SlpStgREM
-   2 5
-   1 r
-   
-   8 W
-   2 SW
-   2 SlpStgWake
-   4 Wake
-   2 0
-   1 w
+ANNOT       _N
+Arousal     10
+N2          9
+N1          8
+N3          8
+R           8
+W           8
+REM         4
+S1          6
+S2          6
+S3          6
+Wake        4
+SR          2
+SW          2
+0           2
+1           2
+2           2
+3           2
+5           2
+n1          1
+n2          1
+n3          1
+r           1
+w           1
+SlpStg1     2
+SlpStg2     2
+SlpStg3     2
+SlpStgREM   2
+SlpStgWake  2
 ```
 
 Now we see the original labels (i.e. identical to the input files) which makes the structure clearer.
@@ -215,22 +209,24 @@ annotation labels.  _(Note: if an alternate annotation itself has a `|`
 character, you need to quote (`"`) the entire annotation, as pipes are
 used as delimiters in the above.)_
 
-We can check this works as expected (ignoring the `Arousal` annotation in the output here). First
+We can check this works as expected (ignoring the `Arousal` annotation, which is not a sleep stage). First
 we re-run `ANNOTS` but including the remapping definitions from `amaps`:
 
 ```{ .sh .codeL }
 luna s1.lst -o out.db @work/data/auxiliary/amaps -s ANNOTS
 ```
-and then we extract, tabulate and count the class labels across all 20 individuals:
+and then we tabulate the class labels across all 20 individuals:
 ```{ .sh .codeL }
-destrat out.db +ANNOTS -r ANNOT | cut -f2 | sort | uniq -c
+destrat out.db +ANNOTS -r ANNOT --tabulate
 ```
 ```
-  19 N1
-  20 N2
-  19 N3
-  19 R
-  19 W
+ANNOT       _N
+Arousal     10
+N2          20
+N1          19
+N3          19
+R           19
+W           19
 ```
 
 That is, we now see only five distinct stage annotation labels;

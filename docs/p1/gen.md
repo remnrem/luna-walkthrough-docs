@@ -54,59 +54,143 @@ is useful to check a new project (and will report any issues with
 invalid files by stopping with an error message):
 
 ```{ .sh .codeL }
-luna harm1.lst -s DESC
+luna harm1.lst -o out.db -s DESC table
 ```
-e.g. for the first individual:
+
+The `table` option saves the `DESC` output to the database, which we can then
+summarize with `destrat`:
+
+```{ .sh .codeL }
+destrat out.db
 ```
-___________________________________________________________________
-Processing: F01 [ #1 ]
- duration 03.00.30, 10830s | time 22.00.00 - 04.58.00 | date 01.01.85
+```
+--------------------------------------------------------------------------------
+out.db: 1 command(s), 20 individual(s), 10 variable(s), 2624 values
+--------------------------------------------------------------------------------
+  command #1:    c1    2026-12-12 16:29:21    DESC    sig=* table
+--------------------------------------------------------------------------------
+distinct strata group(s):
+  commands      : factors           : levels        : variables
+----------------:-------------------:---------------:---------------------------
+  [DESC]        : .                 : 1 level(s)    : EDF_TYPE NA NS NSEGS REC_DUR_HMS
+                :                   :               : START_TIME
+                :                   :               :
+  [DESC]        : ANNOT             : 7 level(s)    : DUR N
+                :                   :               :
+  [DESC]        : CH                : 57 level(s)   : PDIM SR
+                :                   :               :
+----------------:-------------------:---------------:---------------------------
+```
 
- signals: 58 (of 58) selected in an EDF+D file
-  Fp1 | Fp2 | AF3 | AF4 | F7 | F5 | F3 | F1
-  F2 | F4 | F6 | F8 | FT7 | FC5 | FC3 | FC1
-  FC2 | FC4 | FC6 | FT8 | T7 | C5 | C3 | C1
-  C2 | C4 | C6 | T8 | TP7 | CP5 | CP3 | CP1
-  CP2 | CP4 | CP6 | TP8 | P7 | P5 | P3 | P1
-  P2 | P4 | P6 | P8 | PO3 | PO4 | O1 | O2
-  AFZ | FZ | FCZ | CZ | CPZ | PZ | POz | OZ
-  FPZ | EDF Annotations
-  extracting 'EDF Annotations' track from EDF+
+The baseline (one row per individual) output:
 
- annotations:
-  Arousal (x86) | N1 (x55) | N2 (x361) | N3 (x148)
-  R (x118) | W (x161) | edf_annot (x0)
+```{ .sh .codeL }
+destrat out.db +DESC
+```
+```
+ID    EDF_TYPE  NA  NS  NSEGS  REC_DUR_HMS  START_TIME
+F01   EDF+D     7   57  30     03:00:30     22:00:00
+F02   EDF       6   57  1      07:10:33     22:00:00
+F03   EDF       5   57  1      07:15:24     22:00:00
+F04   EDF       5   57  1      07:18:42     22:00:00
+F05   EDF       5   57  1      07:28:26     22:00:00
+F06   EDF       5   57  1      06:48:30     22:00:00
+F07   EDF       6   57  1      07:52:06     22:00:00
+F08   EDF       6   57  1      07:01:25     22:00:00
+F09   EDF       6   57  1      06:29:53     22:00:00
+F10   EDF+D     7   57  3      07:40:46     22:00:00
+M01   EDF       6   57  1      07:18:05     22:00:00
+M02   EDF       6   57  1      07:22:43     22:00:00
+M03   EDF       5   57  1      07:49:00     22:00:00
+M04   EDF       5   56  1      07:55:32     22:00:00
+M05   EDF       5   57  1      07:46:45     22:00:00
+M06   EDF       5   57  1      07:36:44     22:00:00
+M07   EDF       5   57  1      08:19:20     22:00:00
+M08   EDF       5   57  1      08:11:00     22:00:00
+M09   EDF       6   57  1      08:08:32     22:00:00
+M10   EDF+D     7   57  2      07:25:36     22:00:00
+```
 
- variables:
-  eeg=Fp1,Fp2,AF... | generic=EDF Annota... | id=F01
- ..................................................................
- CMD #1: DESC
-   options: sig=*
+Counting the number of individuals with each channel:
 
-EDF filename      : work/harm1/F01.edf
-ID                : F01
-Header start time : 22.00.00
-Last observed time: 04.58.00
-Duration          : 03:00:30  10830 sec
-Duration (w/ gaps): 06.58.00  25080 sec
-# signals         : 57
-# EDF annotations : 1
-Signals           : Fp1[128] Fp2[128] AF3[128] AF4[128] F7[128] F5[128]
-                    F3[128] F1[128] F2[128] F4[128] F6[128] F8[128]
-                    FT7[128] FC5[128] FC3[128] FC1[128] FC2[128] FC4[128]
-                    FC6[128] FT8[128] T7[128] C5[128] C3[128] C1[128]
-                    C2[128] C4[128] C6[128] T8[128] TP7[128] CP5[128]
-                    CP3[128] CP1[128] CP2[128] CP4[128] CP6[128] TP8[128]
-                    P7[128] P5[128] P3[128] P1[128] P2[128] P4[128]
-                    P6[128] P8[128] PO3[128] PO4[128] O1[128] O2[128]
-                    AFZ[128] FZ[128] FCZ[128] CZ[128] CPZ[128] PZ[128]
-                    POz[128] OZ[128] FPZ[128]
+```{ .sh .codeL }
+destrat out.db +DESC -r CH --tabulate
+```
+```
+CH    _N
+Fp1   20
+Fp2   20
+AF3   20
+AF4   20
+F7    20
+F5    20
+F3    20
+F1    20
+F2    20
+F4    20
+F6    20
+F8    20
+FT7   20
+FC5   20
+FC3   20
+FC1   20
+FC2   20
+FC4   20
+FC6   20
+FT8   20
+T7    20
+C5    20
+C3    20
+C1    20
+C2    20
+C4    20
+C6    20
+T8    20
+TP7   20
+CP5   20
+CP3   20
+CP1   20
+CP2   20
+CP4   20
+CP6   20
+TP8   20
+P7    20
+P5    20
+P3    20
+P1    20
+P2    20
+P4    20
+P6    20
+P8    20
+PO3   20
+PO4   20
+O1    20
+O2    20
+AFZ   20
+FZ    20
+FCZ   20
+CZ    19
+CPZ   20
+PZ    20
+POz   20
+OZ    20
+FPZ   20
+```
 
+and with each annotation:
 
-___________________________________________________________________
-...processed 1 EDFs, done.
-...processed 1 command set(s),  all of which passed
--------------------------------------------------------------------
+```{ .sh .codeL }
+destrat out.db +DESC -r ANNOT --tabulate
+```
+```
+ANNOT      _N
+Arousal    10
+N1         20
+N2         20
+N3         20
+R          20
+W          20
+edf_annot  3
 ```
 
 (Note: an EDF annotation channel is present because all EDF+ files

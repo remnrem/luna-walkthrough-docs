@@ -74,12 +74,12 @@ head(d)
 ```
 ```
    ID  CH E        H1        H2        H3
-1 F01 Fp1 1 1504.2979 0.1250687 1.2803008
-2 F01 Fp1 2 2916.4841 0.1043487 1.1756639
-3 F01 Fp1 3  844.3133 0.1806248 1.1284717
-4 F01 Fp1 4 1041.5858 0.1365578 1.1829702
-5 F01 Fp1 5 1520.9025 0.1116944 1.1538875
-6 F01 Fp1 6  813.8810 0.1815717 0.9670462
+1 F01 Fp1 1 1504.2979 0.1250636 10.286341
+2 F01 Fp1 2 2916.4841 0.1043469 11.311370
+3 F01 Fp1 3  844.3133 0.1806243  6.327159
+4 F01 Fp1 4 1041.5858 0.1365574  8.720359
+5 F01 Fp1 5 1520.9025 0.1116935 10.379216
+6 F01 Fp1 6  813.8810 0.1815711  5.419077
 ```
 
 The data frame `d` has 997,176 rows, which reflects the 20 people x 57
@@ -106,17 +106,19 @@ cp imgs/hjorth1.png vig/docs/imgs/
 
 ![img](../imgs/hjorth1.png)
 
-It appears that `H1` (activity) is very skewed.  Often a
-log-transformation is applied to raw activity scores:
+It appears that `H1` (activity) and `H3` (complexity) are very skewed.  Often a
+log-transformation is applied to these scores:
 
 ```{ .R .codeR }
 d$H1 <- log( d$H1 )
+d$H3 <- log( d$H3 )
 ```
 which yields this revised figure:
 
 <!---
 png( file="imgs/hjorth2.png", width=1000, height=400 , res = 100 )
----
+--->
+
 ```{ .R .codeR }
 par(mfcol=c(1,3))
 hist( d$H1 , breaks=100, main="H1" )
@@ -143,9 +145,9 @@ png( file="imgs/hjorth3.png", width=600, height=600 , res = 100 )
 
 ```{ .R .codeR }
 par(mfcol=c(3,1))
-barplot( tapply( d$H1, d$ID, mean ), col = lturbo(100), las=2, main="H1" )
-barplot( tapply( d$H2, d$ID, mean ), col = lturbo(100), las=2, main="H2" )
-barplot( tapply( d$H3, d$ID, mean ), col = lturbo(100), las=2, main="H3" ) 
+barplot( tapply( d$H1, d$ID, mean ), col = lp$turbo(100), las=2, main="H1" )
+barplot( tapply( d$H2, d$ID, mean ), col = lp$turbo(100), las=2, main="H2" )
+barplot( tapply( d$H3, d$ID, mean ), col = lp$turbo(100), las=2, main="H3" ) 
 ```
 
 <!---
@@ -321,6 +323,7 @@ varying over time (epochs) and channel.
     library(luna)
     d <- read.table( "tmp/hjorth.1" , header=T, stringsAsFactors=F)
     d$H1 <- log( d$H1 )
+    d$H3 <- log( d$H3 )
     ```
     In general, it is a good idea to keep different terminal windows open (or, if using Jupyter notebooks, a separate _Terminal_ tab)
     to be able to go between different tools interactively.
@@ -341,9 +344,9 @@ png( file="vig/docs/imgs/hjorth5.png", width=800, height=800 , res = 100 )
 ```{ .R .codeR }
 dd <- d[ d$ID == "F06" , ]           
 par(mfcol=c(3,1), mar=c(0.5,0.5,0.5,0.5))
-lheatmap( dd$E , dd$CH , dd$H1 )
-lheatmap( dd$E , dd$CH , dd$H2 )
-lheatmap( dd$E , dd$CH , dd$H3 )
+lp$heatmap( dd$E , dd$CH , dd$H1 )
+lp$heatmap( dd$E , dd$CH , dd$H2 )
+lp$heatmap( dd$E , dd$CH , dd$H3 )
 ```
 
 <!---
@@ -372,32 +375,32 @@ hypnograms, but we'll skip looking at hypnograms until a later section
 here.  Nonetheless, we can still make some more informative types of
 plot here.
 
-One simple extension is to use lunaR's `ltopo.xy()` convenience
+One simple extension is to use lunaR's `lp$topo_xy()` convenience
 function, to make X-Y scatter plots for each channel, but present them
 in a layout consistent with the scalp topography (for the same file, `F06`):
 
 ```{ .R .codeR }
 par(mfcol=c(3,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy( dd$CH , dd$E , dd$H1 , z = dd$H1 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H1)" )
-ltopo.xy( dd$CH , dd$E , dd$H2 , z = dd$H2 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H2" )
-ltopo.xy( dd$CH , dd$E , dd$H3 , z = dd$H3 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H3" )
+lp$topo_xy( dd$CH , dd$E , dd$H1 , z = dd$H1 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H1)" )
+lp$topo_xy( dd$CH , dd$E , dd$H2 , z = dd$H2 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H2" )
+lp$topo_xy( dd$CH , dd$E , dd$H3 , z = dd$H3 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H3)" )
 ```
 
 <!---
 png( file= paste( "vig/docs/imgs/hjorth6a.png", sep="") , width=800, height=600 , res = 125 )
 par(mfcol=c(1,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy( dd$CH , dd$E , dd$H1 , z = dd$H1 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H1)" )
+lp$topo_xy( dd$CH , dd$E , dd$H1 , z = dd$H1 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H1)" )
 dev.off()
 
 png( file= paste( "vig/docs/imgs/hjorth6b.png", sep="") , width=800, height=600 , res = 125 )
 par(mfcol=c(1,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy( dd$CH , dd$E , dd$H1 , z = dd$H2 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H2" )
+lp$topo_xy( dd$CH , dd$E , dd$H2 , z = dd$H2 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H2" )
 dev.off()
 
 
 png( file= paste( "vig/docs/imgs/hjorth6c.png", sep="") , width=800, height=600 , res = 125 )
 par(mfcol=c(1,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy( dd$CH , dd$E , dd$H1 , z = dd$H3 , pch=20 , col = lturbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="H3" )
+lp$topo_xy( dd$CH , dd$E , dd$H3 , z = dd$H3 , pch=20 , col = lp$turbo( 100 ) , cex=0.2 , xlab="Epoch", ylab="log(H3)" )
 dev.off()
 
 --->
@@ -428,7 +431,7 @@ png( file= paste( "vig/docs/imgs/hjorth-" , id , ".png", sep="") , width=1000, h
 id="F10"
 dd <- d[ d$ID == id , ]
 par(mfcol=c(1,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy(dd$CH, dd$E, dd$H2, z=dd$H2, pch=20, col=lturbo(100), cex=0.2, xlab="Epoch", ylab="H2")
+lp$topo_xy(dd$CH, dd$E, dd$H2, z=dd$H2, pch=20, col=lp$turbo(100), cex=0.2, xlab="Epoch", ylab="H2")
 ```
 
 <!---
@@ -436,7 +439,7 @@ id="F10"
 dd <- d[ d$ID == id , ]
 png( file= paste( "vig/docs/imgs/hjorth-" , id , ".png", sep="") , width=1000, height=800 , res = 150 )
 par(mfcol=c(1,1), mar=c(0.5,0.5,0.5,0.5))
-ltopo.xy(dd$CH, dd$E, dd$H2, z=dd$H2, pch=20, col=lturbo(100), cex=0.2, xlab="Epoch", ylab="H2")
+lp$topo_xy(dd$CH, dd$E, dd$H2, z=dd$H2, pch=20, col=lp$turbo(100), cex=0.2, xlab="Epoch", ylab="H2")
 dev.off()
 --->
 
@@ -508,12 +511,12 @@ head(d)
 ```
 ```
    ID  CH    F      PSD
-1 F01 Fp1 0.50 20.57150
-2 F01 Fp1 0.75 21.23700
-3 F01 Fp1 1.00 20.23428
-4 F01 Fp1 1.25 18.31134
-5 F01 Fp1 1.50 16.94335
-6 F01 Fp1 1.75 15.76659
+1 F01 Fp1 0.50 19.57172
+2 F01 Fp1 0.75 19.89740
+3 F01 Fp1 1.00 19.48272
+4 F01 Fp1 1.25 18.16745
+5 F01 Fp1 1.50 17.29236
+6 F01 Fp1 1.75 16.99019
 ```
 
 As we added `dB` to Luna's [PSD command](https://zzz.bwh.harvard.edu/luna/ref/power-spectra/#psd) that implements the Welch spectral
@@ -587,7 +590,7 @@ a <- setNames( aggregate( d2$PSD, by=list(ID=d2$CH, F=d2$F), FUN=mean, na.rm=T )
 ylim <- range( a$PSD )
 chs <- unique( a$CH )
 nchs <- length( chs ) 
-pal <- lturbo( nchs )
+pal <- lp$turbo( nchs )
 
 plot( fxs , fxs , type="n" , ylim = ylim ,
       xlab = "Frequency (Hz)" , ylab = "log(Power)" , main = "" )

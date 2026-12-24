@@ -311,6 +311,62 @@ In summary, visualizing the EDFs we see three quite distinct modes of "gap" with
    cleanly with respect to staging annotations, however
 
 
+## Using `ALIGN-SCAN`
+
+The [`ALIGN-SCAN`](https://zzz.bwh.harvard.edu/luna/ref/outputs/#align-scan) command
+summarizes the same issues without visual review: how the EDF+D
+segments, epochs and staging annotations line up, and whether
+`EPOCH align` would help:
+
+```{ .sh .codeL }
+luna harm1.lst -o out.db id=F01,F10,M10 -s ALIGN-SCAN
+```
+
+For example, for `M10` the console output includes:
+
+```
+  Annotation start -> epoch grid
+   * annotation starts on an epoch boundary : 0/891 (0.0%)  *** WARN ***
+   * 891 annotation start(s) fall between epoch boundaries
+     -> those stages will not map 1:1 to a single epoch
+
+   * SUGGESTION: run  EPOCH align  before this command
+     -> would align 875/891 (98.2%) annotation starts to epoch boundaries
+     -> first aligned epoch at 30.0s (re-anchored within each segment)
+     -> example: luna ... -s 'EPOCH align & MASK ifnot=N2 & RE'
+     -> partial fix only: 16 start(s) cannot be aligned (15 fall in EDF+D gaps)
+
+  Per-epoch stage coverage
+   * single unambiguous stage : 665 epoch(s)
+   * no stage (unscored)      : 14 epoch(s)
+   * spans >1 stage label     : 211 epoch(s)  *** WARN: stage boundary falls mid-epoch ***
+```
+
+A few key variables summarize all three records:
+
+```{ .sh .codeL }
+destrat out.db +ALIGN-SCAN -v ANN_AT_EPOCH_PCT ANN_IN_GAP ANN_SPAN_GAP EPOCH_MULTI_STAGE SUGGEST_EPOCH_ALIGN OK
+```
+```
+ID    ANN_AT_EPOCH_PCT  ANN_IN_GAP  ANN_SPAN_GAP  EPOCH_MULTI_STAGE  OK  SUGGEST_EPOCH_ALIGN
+F01   43.18             475         0             0                  0   0
+F10   100               0           0             0                  1   0
+M10   0                 13          3             211                0   1
+```
+
+This matches the visual review:
+
+ - `F01`: all 361 N2 annotations align with epochs; the other 475
+   staging annotations fall entirely within gaps (i.e. there is no signal for them),
+   so `EPOCH align` would not change anything
+
+ - `F10`: all annotations align with epochs within each segment; no issues
+
+ - `M10`: no annotation starts on an epoch boundary, and 211 epochs
+   span more than one stage; `ALIGN-SCAN` suggests `EPOCH align`,
+   which we'll return to below
+
+
 ## Hypnogram statistics on EDF+D
 
 To illustrate some issues that can occur working with gapped recordings, we'll try to estimate hypnogram statistics
@@ -668,7 +724,7 @@ luna tmp/F10b.edf annot-file=tmp/F10b.annot \
      -s SPANNING annot=N1,N2,N3,R,W
 ```
 ```{ .sh .codeL }
-destrat out.db +SPANNING | behead
+destrat out.db +SPANNING --behead
 ```
 ```
                ID   tmp/F10b            
@@ -699,7 +755,7 @@ luna harm1.lst id=F10 -o out.db -s SPANNING annot=N1,N2,N3,R,W
 ```
 
 ```{ .sh .codeL }
-destrat out.db +SPANNING | behead
+destrat out.db +SPANNING --behead
 ```
 
 ```
@@ -849,7 +905,7 @@ luna tmp/M10b.edf annot-file=tmp/M10b.annot -o out.db -s SPANNING annot=N1,N2,N3
 ```
 
 ```{ .sh .codeL }
-destrat out.db +SPANNING | behead
+destrat out.db +SPANNING --behead
 ```
 
 ```

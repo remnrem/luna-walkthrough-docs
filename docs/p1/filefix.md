@@ -11,10 +11,12 @@ command on an EDF (this just prints some basic information from the
 EDF header).
 
 For a valid EDF, we might do and see the following (full
-output is not shown, only select lines here):
+output is not shown, only select lines here).  When given a single EDF
+and no commands, Luna runs `DESC` by default, so this is the same as
+`luna work/data/edfs/F01.edf -s DESC`:
 
 ```{ .sh .codeL }
-luna work/data/edfs/F01.edf -s DESC
+luna work/data/edfs/F01.edf
 ```
 ```
 __________________________________________________________________
@@ -72,7 +74,7 @@ presence of _gaps_, as `F01.edf` happens to be an EDF+D file:
     output_ and can thus be saved / extracted as follows:
 
     ```{ .sh .codeL }
-    luna work/data/edfs/F01.edf -s DESC > desc-output.txt
+    luna work/data/edfs/F01.edf > desc-output.txt
     ```
 
     (Depending on the shell, standard error output is redirected with the
@@ -87,7 +89,7 @@ the reason why `--validate` flagged these as bad files.
 Starting with `F08.edf`, Luna gives the warning about a very small EDF: 
 
 ```{ .sh .codeL }
-luna  work/data/edfs/F08.edf -s DESC
+luna  work/data/edfs/F08.edf
 ```
 ```
 error : corrupt EDF, file < header size (256 bytes): work/data/edfs/F08.edf
@@ -145,7 +147,7 @@ software/database or contact the original data generator, etc.__
 What about the second instance of a corrupt EDF, `F06.edf`?
 
 ```{ .sh .codeL }
-luna work/data/edfs/F06.edf -s DESC
+luna work/data/edfs/F06.edf
 ```
 ```
 error : corrupt EDF: expecting 370214400 but observed 370210000 bytes: work/data/edfs/F06.edf
@@ -281,6 +283,19 @@ and
 sed 's/,/\t/g' < work/data/annots/M02.csv > work/data/annots/M02.tsv
 ```
 
+!!! hint "Windows users"
+    If `sed` is not available (e.g. on Windows), the same conversion can be
+    done in PowerShell:
+
+    ```{ .sh .codeL }
+    (Get-Content work/data/annots/M01.csv) -replace ',', "`t" | Set-Content work/data/annots/M01.tsv
+    (Get-Content work/data/annots/M02.csv) -replace ',', "`t" | Set-Content work/data/annots/M02.tsv
+    ```
+
+    Please convert the files rather than copying the originals from
+    `luna-grins/v1/annots/`: `M02.csv` differs from the original in
+    ways we'll come across later in the walkthrough.
+
 We can confirm the `.tsv` files have the correct format:
 ```{ .sh .codeL }
 head work/data/annots/M01.tsv 
@@ -382,7 +397,15 @@ that all files can be successfully opened and parsed:
 luna --validate -o out.db --options slist=s1.lst
 ```
 ```
+  *** warning: dropped 534 annotation(s) from work/data/annots/F01.annot outside the recording bounds (534 past end, 0 before start)
+  *** warning: dropped 22 annotation(s) from work/data/annots/F02.annot outside the recording bounds (22 past end, 0 before start)
+  *** warning: dropped 2 annotation(s) from work/data/annots/F03.annot outside the recording bounds (2 past end, 0 before start)
+  *** warning: dropped 11 annotation(s) from work/data/annots/F10.annot outside the recording bounds (11 past end, 0 before start)
   all good, no problems detected in 20 observations scanned
 ```
+
+The warnings about dropped annotations for `F01`, `F02`, `F03` and
+`F10` still persist, but otherwise the files by themselves are good:
+each EDF and annotation file can be opened and parsed.
 
 The [next step](hdr.md) is to begin looking at the contents of these files, starting with a review of EDF headers.

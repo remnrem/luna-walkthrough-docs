@@ -133,8 +133,12 @@ luna --validate -o out.db --options slist=s1.lst
 ```
  validating files in sample list s1.lst
 
+  *** warning: dropped 534 annotation(s) from work/data/annots/F01.annot outside the recording bounds (534 past end, 0 before start)
+  *** warning: dropped 22 annotation(s) from work/data/annots/F02.annot outside the recording bounds (22 past end, 0 before start)
+  *** warning: dropped 2 annotation(s) from work/data/annots/F03.annot outside the recording bounds (2 past end, 0 before start)
 problem: [F06] corrupt EDF: expecting 370214400 but observed 370210000 bytes: work/data/edfs/F06.edf
 problem: [F08] corrupt EDF, file < header size (256 bytes): work/data/edfs/F08.edf
+  *** warning: dropped 11 annotation(s) from work/data/annots/F10.annot outside the recording bounds (11 past end, 0 before start)
 problem: [M01] did not recognize annotation file extension: work/data/annots/M01.csv
 problem: [M02] did not recognize annotation file extension: work/data/annots/M02.csv
 problem: [M03] bad format for class/inst pairing: 22:00:00
@@ -147,6 +151,12 @@ Overall, the console log notes that 6 of 20 observations had
 corrupt/missing data.  (Recall that these files were [deliberately
 manipulated for didactic purposes](../data.md), thus the high failure
 rate is expected.)
+
+The console also warns that some annotations in four annotation files
+(`F01`, `F02`, `F03` and `F10`) fall past the end of the recording and
+were dropped.  These files still pass validation, but out-of-bounds
+annotations can point to other issues with the data, which we'll
+uncover downstream.
 
 As well as console output, the `--validate` command saves further information in the output database.  See
 [here](https://zzz.bwh.harvard.edu/luna/luna/destrat/) for notes on the syntax of `destrat`, the tool that accompanies Luna
